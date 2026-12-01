@@ -3,6 +3,15 @@
 Controls Gree air conditioners over the local network, without the vendor app or cloud. One Next.js process
 serves a small REST API and an installable PWA on top of it.
 
+<p align="center">
+  <img src="docs/screenshots/folded.png" alt="KlimaX on a narrow phone-width screen" width="280">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/unfolded.png" alt="KlimaX on a wide/unfolded screen" width="420">
+</p>
+
+The same layout reflows between a folded phone's narrow screen and an unfolded or desktop-width one: the mode
+and fan controls move from stacked below the temperature dial to a side column next to it.
+
 ## Features
 
 - Local control only: talks to each unit directly over LAN UDP, no vendor account or cloud round-trip
