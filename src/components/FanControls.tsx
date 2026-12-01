@@ -14,15 +14,15 @@ const speeds = Array.from({ length: maxFanSpeed + 1 }, (_, speed) => speed)
 
 function chipClasses(active: boolean) {
   return cn(
-    'min-h-12 flex-1 rounded-2xl px-4 font-semibold transition active:scale-95 disabled:opacity-50',
-    active ? 'bg-accent text-white' : 'bg-canvas text-ink hover:bg-line'
+    'lever-cap min-h-12 flex-1 px-4 font-semibold uppercase tracking-wide text-muted disabled:opacity-50',
+    active && 'text-ink'
   )
 }
 
 export function FanControls({ state, disabled, onChange }: FanControlsProps) {
   return (
     <Card>
-      <h2 className="mb-3 font-semibold text-muted">Fan</h2>
+      <h2 className="mb-3 font-semibold tracking-widest text-muted">Fan Throttle</h2>
       <div className="grid grid-cols-6 gap-2">
         {speeds.map(speed => (
           <button
@@ -45,7 +45,7 @@ export function FanControls({ state, disabled, onChange }: FanControlsProps) {
           onClick={() => onChange({ quiet: !state.quiet })}
           className={chipClasses(state.quiet)}
         >
-          Quiet
+          Silent Run
         </button>
         <button
           type="button"
@@ -54,7 +54,7 @@ export function FanControls({ state, disabled, onChange }: FanControlsProps) {
           onClick={() => onChange({ turbo: !state.turbo })}
           className={chipClasses(state.turbo)}
         >
-          Turbo
+          Full Ahead
         </button>
       </div>
     </Card>

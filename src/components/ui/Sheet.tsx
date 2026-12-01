@@ -28,10 +28,10 @@ export function Sheet({ title, onClose, children }: SheetProps) {
         aria-modal="true"
         aria-label={title}
         onClick={event => event.stopPropagation()}
-        className="max-h-[88dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl md:rounded-3xl"
+        className="hull-panel rivets max-h-[88dvh] w-full max-w-md overflow-y-auto overscroll-contain !rounded-t-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl md:!rounded-3xl"
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-xl font-semibold">{title}</h2>
+          <h2 className="text-xl font-semibold uppercase tracking-wide">{title}</h2>
           <button
             type="button"
             onClick={onClose}

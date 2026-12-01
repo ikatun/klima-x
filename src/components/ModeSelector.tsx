@@ -23,7 +23,7 @@ const modeIcons: Record<UnitMode, ComponentType<{ className?: string }>> = {
 export function ModeSelector({ mode, disabled, onChange }: ModeSelectorProps) {
   return (
     <Card>
-      <h2 className="mb-3 font-semibold text-muted">Mode</h2>
+      <h2 className="mb-3 font-semibold tracking-widest text-muted">Mode Selector</h2>
       <div className="grid grid-cols-5 gap-2">
         {unitModes.map(option => {
           const ModeIcon = modeIcons[option]
@@ -35,8 +35,8 @@ export function ModeSelector({ mode, disabled, onChange }: ModeSelectorProps) {
               disabled={disabled}
               onClick={() => onChange(option)}
               className={cn(
-                'flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-semibold transition active:scale-95 disabled:opacity-50 sm:min-h-20 sm:text-sm',
-                option === mode ? 'bg-accent text-white' : 'bg-canvas text-ink hover:bg-line'
+                'lever-cap flex min-h-16 flex-col items-center justify-center gap-1 text-[0.65rem] font-semibold uppercase tracking-wide text-muted sm:min-h-20 sm:text-xs',
+                option === mode && 'text-ink'
               )}
             >
               <ModeIcon className="size-7" />
