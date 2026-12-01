@@ -14,7 +14,7 @@ interface UnitOptionsProps {
 
 const positions = Array.from({ length: maxSwingPosition + 1 }, (_, position) => position)
 
-// Fixed positions (2..6) fan out from -55deg to +55deg; position 0 is parked, 1 oscillates continuously.
+// Fixed positions (2..6) fan out from -55deg to +55deg; position 0 parks centered, 1 oscillates continuously.
 function leverAngle(position: number) {
   if (position <= 1) return 0
   const steps = maxSwingPosition - 2
@@ -30,40 +30,39 @@ interface SwingPickerProps {
   onChange: (value: number) => void
 }
 
-// A row of rusty angle levers for the unit's swing positions: parked, continuous swing, then fixed angle steps.
+// One rusty angle lever per axis that physically swings to the selected position, with small
+// notch buttons underneath to jump straight to any position.
 function SwingPicker({ label, labels, value, disabled, onChange }: SwingPickerProps) {
+  const swinging = value === 1
+
   return (
     <div className="py-3">
       <span className="mb-2 block text-lg font-medium uppercase tracking-wide">{label}</span>
-      <div className="flex flex-wrap gap-3">
-        {positions.map(position => {
-          const active = position === value
-          const dormant = !active || position === 0
-          return (
-            <button
-              key={position}
-              type="button"
-              aria-pressed={active}
-              disabled={disabled}
-              onClick={() => onChange(position)}
-              className="flex flex-col items-center gap-1 disabled:opacity-50"
-            >
-              <span className="angle-lever-slot flex items-end justify-center overflow-hidden">
-                <span
-                  className={cn(
-                    'angle-lever-handle',
-                    dormant && 'is-dormant',
-                    active && position === 1 && 'is-swinging'
-                  )}
-                  style={active && position !== 1 ? { transform: `rotate(${leverAngle(position)}deg)` } : undefined}
-                />
-              </span>
-              <span className={cn('text-[0.65rem] uppercase tracking-wide', active ? 'text-ink' : 'text-muted')}>
+      <div className="flex items-center gap-4">
+        <span className="angle-lever-slot flex items-end justify-center overflow-hidden">
+          <span
+            className={cn('angle-lever-handle', swinging && 'is-swinging')}
+            style={swinging ? undefined : { transform: `rotate(${leverAngle(value)}deg)` }}
+          />
+        </span>
+        <div className="flex flex-1 flex-col gap-2">
+          <span className="text-sm font-semibold uppercase tracking-wide text-accent">{labels[value]}</span>
+          <div className="flex flex-wrap gap-1.5">
+            {positions.map(position => (
+              <button
+                key={position}
+                type="button"
+                aria-pressed={position === value}
+                disabled={disabled}
+                onClick={() => onChange(position)}
+                data-engaged={position === value}
+                className="lever-notch min-h-8 px-2 text-[0.65rem] font-semibold uppercase tracking-wide disabled:opacity-50"
+              >
                 {labels[position]}
-              </span>
-            </button>
-          )
-        })}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )
