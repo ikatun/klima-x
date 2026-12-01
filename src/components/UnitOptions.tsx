@@ -14,12 +14,10 @@ interface UnitOptionsProps {
 
 const positions = Array.from({ length: maxSwingPosition + 1 }, (_, position) => position)
 
-// Fixed positions (2..6) fan out from -55deg to +55deg; position 0 parks centered, 1 oscillates continuously.
-function leverAngle(position: number) {
-  if (position <= 1) return 0
-  const steps = maxSwingPosition - 2
-  const t = steps === 0 ? 0.5 : (position - 2) / steps
-  return -55 + t * 110
+// Bar height as a percent of the slot's travel, 0 (bottom) to 100 (top); position 1 (continuous
+// swing) pumps up and down instead of resting at a fixed height.
+function barPercent(position: number) {
+  return (position / maxSwingPosition) * 100
 }
 
 interface SwingPickerProps {
@@ -30,37 +28,43 @@ interface SwingPickerProps {
   onChange: (value: number) => void
 }
 
-// One rusty angle lever per axis that physically swings to the selected position, with small
-// notch buttons underneath to jump straight to any position.
+// One rusty pull-lever per axis: a bar riding in a notched track that is pulled up or down to the
+// selected position, with the position also pickable directly via small buttons beside it.
 function SwingPicker({ label, labels, value, disabled, onChange }: SwingPickerProps) {
   const swinging = value === 1
 
   return (
     <div className="py-3">
       <span className="mb-2 block text-lg font-medium uppercase tracking-wide">{label}</span>
-      <div className="flex items-center gap-4">
-        <span className="angle-lever-slot flex items-end justify-center overflow-hidden">
+      <div className="flex items-start gap-4">
+        <span className="lever-slot shrink-0">
+          {positions.map(position => (
+            <span key={position} className="lever-detent" style={{ bottom: `${barPercent(position)}%` }} />
+          ))}
           <span
-            className={cn('angle-lever-handle', swinging && 'is-swinging')}
-            style={swinging ? undefined : { transform: `rotate(${leverAngle(value)}deg)` }}
+            className={cn('lever-bar', swinging && 'is-swinging')}
+            style={swinging ? undefined : { bottom: `${barPercent(value)}%` }}
           />
         </span>
-        <div className="flex flex-1 flex-col gap-2">
+        <div className="flex flex-1 flex-col gap-2 pt-1">
           <span className="text-sm font-semibold uppercase tracking-wide text-accent">{labels[value]}</span>
-          <div className="flex flex-wrap gap-1.5">
-            {positions.map(position => (
-              <button
-                key={position}
-                type="button"
-                aria-pressed={position === value}
-                disabled={disabled}
-                onClick={() => onChange(position)}
-                data-engaged={position === value}
-                className="lever-notch min-h-8 px-2 text-[0.65rem] font-semibold uppercase tracking-wide disabled:opacity-50"
-              >
-                {labels[position]}
-              </button>
-            ))}
+          <div className="flex flex-col gap-1.5">
+            {positions
+              .slice()
+              .reverse()
+              .map(position => (
+                <button
+                  key={position}
+                  type="button"
+                  aria-pressed={position === value}
+                  disabled={disabled}
+                  onClick={() => onChange(position)}
+                  data-engaged={position === value}
+                  className="lever-notch min-h-8 px-2 text-left text-[0.65rem] font-semibold uppercase tracking-wide disabled:opacity-50"
+                >
+                  {labels[position]}
+                </button>
+              ))}
           </div>
         </div>
       </div>
