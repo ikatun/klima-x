@@ -3,6 +3,14 @@
 Controls Gree air conditioners over the local network, without the vendor app or cloud. One Next.js process
 serves a small REST API and an installable PWA on top of it.
 
+## Features
+
+- Local control only: talks to each unit directly over LAN UDP, no vendor account or cloud round-trip
+- Installable PWA (Android and iOS), one card per unit: power, mode, target temperature, fan speed, swing,
+  and the other toggles the units expose
+- Versioned REST API, usable by scripts or other tools independently of the UI
+- Single shared password, no user accounts; the backend is the only thing that needs to trust the units
+
 ## Setup
 
 ```sh
@@ -18,6 +26,19 @@ them (for example from a bridged container), list their addresses in `GREE_SCAN_
 The units themselves have no authentication, so everything except the login page requires the password. Serve the
 app over HTTPS or a VPN when it is reachable from outside the LAN, and never forward UDP 7000.
 
+## Docker
+
+The included `Dockerfile` builds a slim standalone image:
+
+```sh
+docker build -t klimax .
+docker run -p 3000:3000 --env-file .env.local klimax
+```
+
+Keep the container's port bound to the LAN only (or put it behind a reverse proxy for remote access) rather
+than exposing it directly. If the units aren't reachable by broadcast from inside the container's network,
+set `GREE_SCAN_TARGETS` to their addresses.
+
 ## API
 
 Log in with `POST /api/login` (`{"password": "…"}`, sets a session cookie) or send the password as
@@ -32,6 +53,16 @@ Log in with `POST /api/login` (`{"password": "…"}`, sets a session cookie) or 
 Fields accepted by `PATCH`: `power`, `mode` (`auto`, `cool`, `dry`, `fan`, `heat`), `targetTemp` (16 to 30),
 `fanSpeed` (0 is auto, 1 to 5), `quiet`, `turbo`, `light`, `health`, `xfan`, `energySaving`, `swingVertical` and
 `swingHorizontal` (0 stopped, 1 full swing, 2 to 6 fixed positions).
+
+A unit's `reachable` flag only turns false once its last known state is more than a few seconds stale, so a
+single missed poll (normal for this protocol) doesn't flicker the UI.
+
+## How it works
+
+Units are controlled over a local UDP protocol on port 7000: a broadcast scan finds them, an unauthenticated
+bind exchange gets a per-unit device key, and encrypted request/response packets read status or send commands.
+There's no reliability layer in the protocol itself, so the client retries a few times per request and the
+backend tolerates an occasional dropped reply rather than treating it as an outage.
 
 ## Development
 
