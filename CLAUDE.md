@@ -1,7 +1,7 @@
 # gree-ac-control
 
-Next.js app (API plus installable PWA) that controls two Gree air conditioners over the LAN without the
-vendor app. Read `HANDOFF.md` first: it holds the unit addresses, the protocol notes and the feature list.
+Next.js app (API plus installable PWA) that controls Gree air conditioners over the LAN without the
+vendor app.
 `AGENTS.md` is maintained by Next.js (read the bundled docs in `node_modules/next/dist/docs/` before using
 Next APIs; this is a recent major version).
 
