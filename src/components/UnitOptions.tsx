@@ -1,3 +1,5 @@
+import { useCallback, useRef, useState } from 'react'
+
 import { Sheet } from '@/components/ui/Sheet'
 import { ToggleRow } from '@/components/ui/ToggleRow'
 import { cn } from '@/lib/cn'
@@ -14,10 +16,10 @@ interface UnitOptionsProps {
 
 const positions = Array.from({ length: maxSwingPosition + 1 }, (_, position) => position)
 
-// Bar height as a percent of the slot's travel, 0 (bottom) to 100 (top); position 1 (continuous
-// swing) pumps up and down instead of resting at a fixed height.
-function barPercent(position: number) {
-  return (position / maxSwingPosition) * 100
+// The bar travels between 10% and 90% of the track so it (and its notches) never sit under the
+// rounded ends; position 1 (continuous swing) pumps back and forth instead of resting on a notch.
+function leftPercent(position: number) {
+  return 10 + (position / maxSwingPosition) * 80
 }
 
 interface SwingPickerProps {
@@ -28,23 +30,60 @@ interface SwingPickerProps {
   onChange: (value: number) => void
 }
 
-// One rusty pull-lever per axis: the lever and its labelled positions are the same control, no
-// separate buttons beside it. Each position's name sits level with its notch on the track, and
-// tapping a name pulls the bar straight to it.
+// One rusty pull-lever per axis, laid on its side: the lever and its labelled positions are the
+// same control, no separate buttons beside it. Each position's name sits directly under its
+// notch, and the bar can be tapped straight to a position or dragged along the track to it.
 function SwingPicker({ label, labels, value, disabled, onChange }: SwingPickerProps) {
   const swinging = value === 1
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [dragging, setDragging] = useState(false)
+
+  const positionFromClientX = useCallback((clientX: number) => {
+    const track = trackRef.current
+    if (!track) return value
+    const rect = track.getBoundingClientRect()
+    const ratio = (clientX - rect.left) / rect.width
+    const percent = Math.min(90, Math.max(10, ratio * 100))
+    const nearest = Math.round(((percent - 10) / 80) * maxSwingPosition)
+    return Math.min(maxSwingPosition, Math.max(0, nearest))
+  }, [value])
+
+  function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (disabled) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    setDragging(true)
+    onChange(positionFromClientX(event.clientX))
+  }
+
+  function onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (!dragging || disabled) return
+    onChange(positionFromClientX(event.clientX))
+  }
+
+  function endDrag() {
+    setDragging(false)
+  }
 
   return (
     <div className="py-3">
       <span className="mb-2 block text-lg font-medium uppercase tracking-wide">{label}</span>
-      <div className="lever-slot relative">
+      <div
+        ref={trackRef}
+        className="lever-slot"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
         {positions.map(position => (
-          <span key={position} className="lever-detent" style={{ bottom: `${barPercent(position)}%` }} />
+          <span key={position} className="lever-detent" style={{ left: `${leftPercent(position)}%` }} />
         ))}
         <span
-          className={cn('lever-bar', swinging && 'is-swinging')}
-          style={swinging ? undefined : { bottom: `${barPercent(value)}%` }}
+          className={cn('lever-bar', swinging && 'is-swinging', dragging && 'is-dragging')}
+          style={swinging ? undefined : { left: `${leftPercent(value)}%` }}
         />
+      </div>
+      <div className="relative mt-1.5 h-8">
         {positions.map(position => (
           <button
             key={position}
@@ -52,9 +91,9 @@ function SwingPicker({ label, labels, value, disabled, onChange }: SwingPickerPr
             aria-pressed={position === value}
             disabled={disabled}
             onClick={() => onChange(position)}
-            style={{ bottom: `${barPercent(position)}%` }}
+            style={{ left: `${leftPercent(position)}%`, top: position % 2 === 1 ? '1.1rem' : 0 }}
             className={cn(
-              'absolute left-full flex min-h-9 -translate-y-1/2 items-center pl-3 text-xs font-semibold uppercase tracking-wide whitespace-nowrap disabled:opacity-50',
+              'absolute flex min-h-6 -translate-x-1/2 items-start justify-center whitespace-nowrap text-[0.6rem] font-semibold uppercase tracking-tight disabled:opacity-50',
               position === value ? 'text-accent' : 'text-muted'
             )}
           >
