@@ -21,7 +21,7 @@ function parseReply(message: Buffer, key: string) {
   }
   const reply = decryptPack(envelope.pack, key)
   if (typeof reply !== 'object' || reply === null) {
-    throw new GreeError('protocol', 'Neispravan odgovor klime')
+    throw new GreeError('protocol', 'The unit sent an unreadable response')
   }
   return reply as Record<string, unknown>
 }
@@ -42,7 +42,7 @@ export function exchange({ host, mac, key, payload, isBind, timeoutMs }: Exchang
     }
 
     const timer = setTimeout(
-      () => settle(() => reject(new GreeError('timeout', `Nema odgovora od ${host}`))),
+      () => settle(() => reject(new GreeError('timeout', `No response from ${host}`))),
       timeoutMs
     )
 
@@ -55,7 +55,7 @@ export function exchange({ host, mac, key, payload, isBind, timeoutMs }: Exchang
         try {
           resolve(parseReply(message, key))
         } catch (error) {
-          reject(error instanceof GreeError ? error : new GreeError('protocol', 'Neispravan odgovor klime'))
+          reject(error instanceof GreeError ? error : new GreeError('protocol', 'The unit sent an unreadable response'))
         }
       })
     })

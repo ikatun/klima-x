@@ -10,6 +10,9 @@ const SCAN_TIMEOUT_MS = 2000
 const RESCAN_AFTER_MS = 5 * 60_000
 // When nothing answered or a unit stopped answering, scan again sooner, but not on every request.
 const RETRY_SCAN_AFTER_MS = 15_000
+// A unit occasionally misses a UDP poll even though it's fine; only call it unreachable once its last known
+// state is older than this, so one dropped poll doesn't flash "unavailable" over an otherwise fresh reading.
+const STALE_AFTER_MS = 20_000
 
 interface UnitSession {
   device: DiscoveredDevice
@@ -71,7 +74,7 @@ async function findSession(id: string) {
   await ensureScanned()
   const session = registry().sessions.get(id)
   if (!session) {
-    throw new AppError('Nepoznata klima.', 404)
+    throw new AppError('Unknown unit.', 404)
   }
   return session
 }
@@ -93,7 +96,9 @@ function toView(session: UnitSession): UnitView {
       model: device.model || undefined,
       firmware: device.firmware || undefined
     },
-    reachable: session.error === undefined,
+    reachable:
+      session.error === undefined ||
+      (session.updatedAt !== undefined && Date.now() - session.updatedAt < STALE_AFTER_MS),
     checkedAt: new Date(session.checkedAt).toISOString(),
     updatedAt: session.updatedAt === undefined ? undefined : new Date(session.updatedAt).toISOString(),
     state: session.state,
