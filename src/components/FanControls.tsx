@@ -14,7 +14,7 @@ const speeds = Array.from({ length: maxFanSpeed + 1 }, (_, speed) => speed)
 
 function chipClasses(active: boolean) {
   return cn(
-    'lever-cap min-h-12 flex-1 px-4 font-semibold uppercase tracking-wide text-muted disabled:opacity-50',
+    'lever-cap min-h-12 flex-1 px-2 text-xs font-semibold uppercase leading-none tracking-normal text-muted disabled:opacity-50 sm:text-sm sm:tracking-wide',
     active && 'text-ink'
   )
 }

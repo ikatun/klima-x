@@ -22,9 +22,7 @@ export function ToggleRow({ label, hint, checked, disabled, onChange }: ToggleRo
         <span className="block text-lg font-medium uppercase tracking-wide">{label}</span>
         {hint && <span className="block text-sm text-muted">{hint}</span>}
       </span>
-      <span className={cn('lever-track')} data-on={checked}>
-        <span className="lever-knob" />
-      </span>
+      <span className={cn('indicator-lamp')} data-lit={checked} />
     </button>
   )
 }
