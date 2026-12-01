@@ -20,4 +20,4 @@ export const unitPatchSchema = z
   })
   .partial()
   .strict()
-  .refine(patch => Object.keys(patch).length > 0, 'Prazna promjena')
+  .refine(patch => Object.keys(patch).length > 0, 'Empty change')

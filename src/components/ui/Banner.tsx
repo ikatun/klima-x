@@ -17,7 +17,10 @@ export function Banner({ tone, children }: BannerProps) {
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={cn('rounded-lg border-2 p-4 font-medium uppercase tracking-wide', toneClasses[tone])}
+      className={cn(
+        'shrink-0 rounded-lg border-2 px-4 py-2.5 text-sm font-medium tracking-wide uppercase',
+        toneClasses[tone]
+      )}
     >
       {children}
     </div>

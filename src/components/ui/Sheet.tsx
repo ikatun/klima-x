@@ -1,8 +1,9 @@
 'use client'
 
-import { type ReactNode, useEffect } from 'react'
+import type { ReactNode } from 'react'
 
 import { CloseIcon } from '@/components/icons'
+import { useEscapeKey } from '@/hooks/use-escape-key'
 
 interface SheetProps {
   title: string
@@ -10,28 +11,25 @@ interface SheetProps {
   children: ReactNode
 }
 
+// Nearly full-height panel: docked to the bottom edge on a narrow screen, centred on a wide one. The content area
+// stretches to the panel's height and only scrolls when the screen is too short to hold it.
 export function Sheet({ title, onClose, children }: SheetProps) {
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        onClose()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  useEscapeKey(onClose)
 
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center overscroll-contain bg-black/50 md:items-center" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-30 flex items-end justify-center bg-black/60 pt-[calc(env(safe-area-inset-top)+0.75rem)] wide:items-center wide:p-4"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={event => event.stopPropagation()}
-        className="hull-panel rivets max-h-[88dvh] w-full max-w-md overflow-y-auto overscroll-contain !rounded-t-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl md:!rounded-3xl"
+        className="hull-panel rivets flex h-full max-h-[48rem] w-full max-w-md flex-col rounded-b-none p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] wide:max-w-3xl wide:rounded-b-[0.6rem]"
       >
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-xl font-semibold uppercase tracking-wide">{title}</h2>
+        <div className="mb-2 flex shrink-0 items-center justify-between">
+          <h2 className="text-xl font-semibold">{title}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -41,7 +39,7 @@ export function Sheet({ title, onClose, children }: SheetProps) {
             <CloseIcon />
           </button>
         </div>
-        {children}
+        <div className="-mx-3 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3">{children}</div>
       </div>
     </div>
   )

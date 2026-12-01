@@ -1,5 +1,24 @@
 @import 'tailwindcss';
 
+/* Layout switches on the screen's shape, not on a device class: `wide` puts the two control groups side by side
+   (an unfolded phone, a tablet, a phone on its side), `roomy` is wide and tall enough for bigger keys, and
+   `short` drops the card headings to save height. */
+@custom-variant wide {
+  @media (min-width: 600px) {
+    @slot;
+  }
+}
+@custom-variant roomy {
+  @media (min-width: 600px) and (min-height: 600px) {
+    @slot;
+  }
+}
+@custom-variant short {
+  @media (max-height: 640px) {
+    @slot;
+  }
+}
+
 :root {
   --canvas: #171310;
   --surface: #2c251e;
@@ -90,7 +109,7 @@
       repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.12) 0px, rgba(0, 0, 0, 0.12) 1px, transparent 1px, transparent 6px),
       linear-gradient(160deg, var(--surface-2), var(--surface) 55%, #221c16 100%);
     border: 2px solid var(--line);
-    border-radius: 0.6rem !important;
+    border-radius: 0.6rem;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.06),
       inset 0 -6px 14px rgba(0, 0, 0, 0.45),
@@ -131,6 +150,58 @@
       inset 0 0 0 2px rgba(184, 145, 79, 0.35),
       inset 0 10px 24px rgba(0, 0, 0, 0.6),
       0 4px 10px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Temperature hero. The stage is a size container and everything inside is derived from two lengths: the
+     step button (--step) and the dial diameter (--dial), the largest circle that fits next to the buttons.
+     A wide stage puts the buttons beside the dial; a tall one stacks the dial above them. */
+  .hero-stage {
+    container: hero / size;
+  }
+  .hero-grid {
+    --step: clamp(3.25rem, 17cqmin, 5.5rem);
+    --dial: min(100cqh - 2.25rem, 100cqw - 2 * var(--step) - 1.5rem);
+    display: grid;
+    height: 100%;
+    gap: 0.5rem 0.75rem;
+    grid-template:
+      'minus dial plus' minmax(0, 1fr)
+      'status status status' auto / var(--step) minmax(0, 1fr) var(--step);
+    place-items: center;
+  }
+  @container hero (max-aspect-ratio: 13 / 10) {
+    .hero-grid {
+      --dial: min(100cqw, 100cqh - var(--step) - 0.5rem);
+      grid-template:
+        'dial dial dial' minmax(0, 1fr)
+        'minus status plus' auto / var(--step) minmax(0, 1fr) var(--step);
+    }
+  }
+  .hero-grid[data-idle='true'] {
+    --dial: min(100cqw, 100cqh - 2.25rem);
+    grid-template:
+      'dial' minmax(0, 1fr)
+      'status' auto / minmax(0, 1fr);
+  }
+  .hero-dial {
+    grid-area: dial;
+    width: var(--dial);
+    height: var(--dial);
+  }
+  .hero-step {
+    width: var(--step);
+    height: var(--step);
+  }
+  .hero-reading {
+    font-size: calc(var(--dial) * 0.4);
+  }
+  .hero-unit {
+    margin-top: 0.1em;
+    font-size: 0.3em;
+  }
+  .hero-caption {
+    margin-top: 0.4em;
+    font-size: clamp(0.65rem, calc(var(--dial) * 0.075), 1.1rem);
   }
 
   /* Big chunky brass lever buttons (mode / fan speed) */
@@ -180,9 +251,8 @@
       0 2px 0 var(--rivet);
   }
 
-  /* Rusty pull-lever, used for swing position pickers: a bar riding left-right in a slotted
-     track that is pulled or dragged to one of several notched detents (like an old telegraph
-     or throttle lever laid on its side). Tappable and draggable. */
+  /* Pull-lever for the swing pickers: a brass bar riding left-right in a slotted track with notched detents,
+     like a telegraph lever laid on its side. */
   .lever-slot {
     position: relative;
     width: 100%;
@@ -250,8 +320,6 @@
   .lever-bar.is-dragging {
     transition: none;
   }
-
-
 
   /* Old submarine panel indicator lamp */
   .indicator-lamp {

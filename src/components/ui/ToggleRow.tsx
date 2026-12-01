@@ -1,5 +1,3 @@
-import { cn } from '@/lib/cn'
-
 interface ToggleRowProps {
   label: string
   hint?: string
@@ -16,13 +14,13 @@ export function ToggleRow({ label, hint, checked, disabled, onChange }: ToggleRo
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="flex min-h-16 w-full items-center justify-between gap-4 border-b border-line py-3 text-left last:border-b-0 disabled:opacity-50"
+      className="flex min-h-16 w-full flex-1 items-center justify-between gap-4 border-b border-line py-3 text-left last:border-b-0 disabled:opacity-50"
     >
       <span>
-        <span className="block text-lg font-medium uppercase tracking-wide">{label}</span>
+        <span className="block text-lg font-medium tracking-wide uppercase">{label}</span>
         {hint && <span className="block text-sm text-muted">{hint}</span>}
       </span>
-      <span className={cn('indicator-lamp')} data-lit={checked} />
+      <span className="indicator-lamp" data-lit={checked} />
     </button>
   )
 }

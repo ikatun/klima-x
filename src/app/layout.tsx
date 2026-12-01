@@ -1,7 +1,7 @@
 import './globals.css'
 
-import { Oswald, Special_Elite } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
+import { Oswald, Special_Elite } from 'next/font/google'
 
 const oswald = Oswald({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-oswald' })
 const specialElite = Special_Elite({ subsets: ['latin'], weight: '400', variable: '--font-special-elite' })
@@ -11,17 +11,16 @@ export const metadata: Metadata = {
   description: 'Control your air conditioning units',
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icons/icon-192.png', apple: '/icons/apple-touch-icon.png' },
-  appleWebApp: { capable: true, title: 'AC Control', statusBarStyle: 'default' }
+  appleWebApp: { capable: true, title: 'AC Control', statusBarStyle: 'black' }
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f5f8' },
-    { media: '(prefers-color-scheme: dark)', color: '#0d1117' }
-  ]
+  // The on-screen keyboard shrinks the layout instead of covering it, so the login form re-fits without scrolling.
+  interactiveWidget: 'resizes-content',
+  themeColor: '#171310'
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

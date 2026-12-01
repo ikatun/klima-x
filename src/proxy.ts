@@ -24,7 +24,7 @@ function bearerToken(request: NextRequest) {
 export function proxy(request: NextRequest) {
   const password = appConfig.APP_PASSWORD
   if (!password) {
-    return NextResponse.json({ message: 'APP_PASSWORD nije postavljen.' }, { status: 503 })
+    return NextResponse.json({ message: 'APP_PASSWORD is not configured.' }, { status: 503 })
   }
 
   const { pathname } = request.nextUrl
@@ -56,7 +56,7 @@ export function proxy(request: NextRequest) {
   }
 
   if (pathname.startsWith('/api/')) {
-    return NextResponse.json({ message: 'Potrebna je prijava.' }, { status: 401 })
+    return NextResponse.json({ message: 'Login required.' }, { status: 401 })
   }
   return NextResponse.redirect(loginUrl(request))
 }

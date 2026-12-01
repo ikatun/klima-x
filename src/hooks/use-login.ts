@@ -13,7 +13,7 @@ export function useLogin() {
       await postLogin(password)
       window.location.href = '/'
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Prijava nije uspjela.')
+      setError(reason instanceof Error ? reason.message : 'Login failed.')
       setPending(false)
     }
   }

@@ -71,7 +71,7 @@ export function useUnit(id: string, active: boolean) {
         setError('The unit did not accept the change.')
       }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Promjena nije poslana.')
+      setError(reason instanceof Error ? reason.message : 'The change was not sent.')
     } finally {
       inflight.current = false
       setSending(false)

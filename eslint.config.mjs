@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     plugins: { 'simple-import-sort': simpleImportSort },
     rules: {
       curly: ['error', 'all'],
+      // Login, logout and an expired session deliberately reload the whole app so no client state survives.
+      '@next/next/no-location-assign-relative-destination': 'off',
       'prefer-const': 'off',
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
