@@ -3,15 +3,17 @@ import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import { Oswald, Special_Elite } from 'next/font/google'
 
+import { RegisterServiceWorker } from '@/components/RegisterServiceWorker'
+
 const oswald = Oswald({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-oswald' })
 const specialElite = Special_Elite({ subsets: ['latin'], weight: '400', variable: '--font-special-elite' })
 
 export const metadata: Metadata = {
-  title: 'AC Control',
+  title: 'KlimaX',
   description: 'Control your air conditioning units',
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icons/icon-192.png', apple: '/icons/apple-touch-icon.png' },
-  appleWebApp: { capable: true, title: 'AC Control', statusBarStyle: 'black' }
+  appleWebApp: { capable: true, title: 'KlimaX', statusBarStyle: 'black' }
 }
 
 export const viewport: Viewport = {
@@ -26,7 +28,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={`h-dvh overflow-hidden overscroll-none ${oswald.variable} ${specialElite.variable}`}>
-      <body className="h-dvh overflow-hidden overscroll-none">{children}</body>
+      <body className="h-dvh overflow-hidden overscroll-none">
+        <RegisterServiceWorker />
+        {children}
+      </body>
     </html>
   )
 }

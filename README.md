@@ -1,4 +1,4 @@
-# gree-ac-control
+# KlimaX
 
 Controls Gree air conditioners over the local network, without the vendor app or cloud. One Next.js process
 serves a small REST API and an installable PWA on top of it.

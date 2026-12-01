@@ -1,6 +1,6 @@
 {
-  "name": "AC Control",
-  "short_name": "AC Control",
+  "name": "KlimaX",
+  "short_name": "KlimaX",
   "description": "Control your air conditioning units",
   "start_url": "/",
   "scope": "/",
