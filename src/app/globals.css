@@ -256,20 +256,6 @@
     }
   }
 
-  /* Small notch buttons below a lever, used to pick one of its positions directly */
-  .lever-notch {
-    min-width: 2.2rem;
-    border-radius: 0.3rem;
-    border: 1px solid var(--line);
-    background: linear-gradient(180deg, var(--surface-2), #1c1712 85%);
-    color: var(--muted);
-    transition: border-color 0.15s ease, color 0.15s ease;
-  }
-  .lever-notch[data-engaged='true'] {
-    border-color: var(--brass);
-    color: var(--ink);
-    box-shadow: 0 0 6px color-mix(in oklab, var(--brass) 40%, transparent);
-  }
 
   /* Old submarine panel indicator lamp */
   .indicator-lamp {

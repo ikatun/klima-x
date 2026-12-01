@@ -28,45 +28,39 @@ interface SwingPickerProps {
   onChange: (value: number) => void
 }
 
-// One rusty pull-lever per axis: a bar riding in a notched track that is pulled up or down to the
-// selected position, with the position also pickable directly via small buttons beside it.
+// One rusty pull-lever per axis: the lever and its labelled positions are the same control, no
+// separate buttons beside it. Each position's name sits level with its notch on the track, and
+// tapping a name pulls the bar straight to it.
 function SwingPicker({ label, labels, value, disabled, onChange }: SwingPickerProps) {
   const swinging = value === 1
 
   return (
     <div className="py-3">
       <span className="mb-2 block text-lg font-medium uppercase tracking-wide">{label}</span>
-      <div className="flex items-start gap-4">
-        <span className="lever-slot shrink-0">
-          {positions.map(position => (
-            <span key={position} className="lever-detent" style={{ bottom: `${barPercent(position)}%` }} />
-          ))}
-          <span
-            className={cn('lever-bar', swinging && 'is-swinging')}
-            style={swinging ? undefined : { bottom: `${barPercent(value)}%` }}
-          />
-        </span>
-        <div className="flex flex-1 flex-col gap-2 pt-1">
-          <span className="text-sm font-semibold uppercase tracking-wide text-accent">{labels[value]}</span>
-          <div className="flex flex-col gap-1.5">
-            {positions
-              .slice()
-              .reverse()
-              .map(position => (
-                <button
-                  key={position}
-                  type="button"
-                  aria-pressed={position === value}
-                  disabled={disabled}
-                  onClick={() => onChange(position)}
-                  data-engaged={position === value}
-                  className="lever-notch min-h-8 px-2 text-left text-[0.65rem] font-semibold uppercase tracking-wide disabled:opacity-50"
-                >
-                  {labels[position]}
-                </button>
-              ))}
-          </div>
-        </div>
+      <div className="lever-slot relative">
+        {positions.map(position => (
+          <span key={position} className="lever-detent" style={{ bottom: `${barPercent(position)}%` }} />
+        ))}
+        <span
+          className={cn('lever-bar', swinging && 'is-swinging')}
+          style={swinging ? undefined : { bottom: `${barPercent(value)}%` }}
+        />
+        {positions.map(position => (
+          <button
+            key={position}
+            type="button"
+            aria-pressed={position === value}
+            disabled={disabled}
+            onClick={() => onChange(position)}
+            style={{ bottom: `${barPercent(position)}%` }}
+            className={cn(
+              'absolute left-full flex min-h-9 -translate-y-1/2 items-center pl-3 text-xs font-semibold uppercase tracking-wide whitespace-nowrap disabled:opacity-50',
+              position === value ? 'text-accent' : 'text-muted'
+            )}
+          >
+            {labels[position]}
+          </button>
+        ))}
       </div>
     </div>
   )
