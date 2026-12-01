@@ -250,18 +250,7 @@
   .lever-bar.is-dragging {
     transition: none;
   }
-  .lever-bar.is-swinging {
-    animation: lever-pump 1.1s ease-in-out infinite;
-  }
-  @keyframes lever-pump {
-    0%,
-    100% {
-      left: 12%;
-    }
-    50% {
-      left: 88%;
-    }
-  }
+
 
 
   /* Old submarine panel indicator lamp */

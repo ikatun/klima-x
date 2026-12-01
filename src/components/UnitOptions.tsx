@@ -34,7 +34,6 @@ interface SwingPickerProps {
 // same control, no separate buttons beside it. Each position's name sits directly under its
 // notch, and the bar can be tapped straight to a position or dragged along the track to it.
 function SwingPicker({ label, labels, value, disabled, onChange }: SwingPickerProps) {
-  const swinging = value === 1
   const trackRef = useRef<HTMLDivElement>(null)
   const [dragging, setDragging] = useState(false)
 
@@ -79,8 +78,8 @@ function SwingPicker({ label, labels, value, disabled, onChange }: SwingPickerPr
           <span key={position} className="lever-detent" style={{ left: `${leftPercent(position)}%` }} />
         ))}
         <span
-          className={cn('lever-bar', swinging && 'is-swinging', dragging && 'is-dragging')}
-          style={swinging ? undefined : { left: `${leftPercent(value)}%` }}
+          className={cn('lever-bar', dragging && 'is-dragging')}
+          style={{ left: `${leftPercent(value)}%` }}
         />
       </div>
       <div className="relative mt-1.5 h-8">
